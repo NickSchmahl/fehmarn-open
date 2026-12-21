@@ -2,9 +2,25 @@
 # Deckt Backend (Maven), Frontend (npm) und die GitHub-Actions-Workflows ab.
 # Kleinere Updates (minor/patch) werden gruppiert, um die PR-Flut zu begrenzen;
 # Major-Updates kommen grundsaetzlich als einzelne PRs.
-# AUSNAHME: Das Angular-Framework + eng gekoppelte Toolchain kommen als EINE
-# Gruppe (inkl. Major), weil sie nur gemeinsam angehoben werden koennen. Diese
-# PR ist ein Signal, nicht zum Merge gedacht -> Upgrade lokal via `ng update`.
+#
+# Gruppen-Schnitt nach "Was bricht typischerweise gemeinsam?" - eine rote Gruppe
+# soll nicht wochenlang alle anderen Updates mitblockieren:
+# - Angular-Framework + eng gekoppelte Toolchain: EINE Gruppe (inkl. Major), weil
+#   sie nur gemeinsam angehoben werden koennen. Major nicht mergen, sondern lokal
+#   via `ng update`.
+# - Analyse-/Format-Werkzeuge (ESLint, Prettier, PMD, SpotBugs, Spotless): eigene
+#   Gruppen. Deren Minor-Versionen bringen regelmaessig neue Regeln bzw. neue
+#   Formatierung mit und brauchen dann Code-Anpassungen (#292/#293: PMD 7.28,
+#   #345: typescript-eslint 8.75 + Prettier 3.10).
+# - Alles andere: Sammelgruppe "*-minor-und-patch".
+#
+# WICHTIG: Die Sammelgruppen schliessen die Spezialgruppen per `exclude-patterns`
+# AUSDRUECKLICH aus. Sich auf die Reihenfolge der Gruppen zu verlassen hat nicht
+# gereicht: ab #301 (Okt. 2026) landeten die @angular/*-Pakete trotzdem in
+# "frontend-minor-und-patch", deren Lockfile dann drei Wochen in Folge kaputt war.
+# Neue Muster in einer Spezialgruppe deshalb immer auch im exclude der Sammelgruppe
+# nachtragen.
+#
 # Siehe docs/quality/ci-cd.md, Abschnitt "Dependabot-Merge-Policy".
 version: 2
 updates:
@@ -14,8 +30,22 @@ updates:
       interval: "weekly"
     open-pull-requests-limit: 10
     groups:
+      backend-analyse:
+        patterns:
+          - "net.sourceforge.pmd:*"
+          - "org.apache.maven.plugins:maven-pmd-plugin"
+          - "com.github.spotbugs:*"
+          - "com.h3xstream.findsecbugs:*"
+          - "com.diffplug.spotless:*"
+        update-types: [ "minor", "patch" ]
       backend-minor-und-patch:
         update-types: [ "minor", "patch" ]
+        exclude-patterns:
+          - "net.sourceforge.pmd:*"
+          - "org.apache.maven.plugins:maven-pmd-plugin"
+          - "com.github.spotbugs:*"
+          - "com.h3xstream.findsecbugs:*"
+          - "com.diffplug.spotless:*"
 
   - package-ecosystem: "npm"
     directory: "/frontend"
@@ -24,12 +54,10 @@ updates:
     open-pull-requests-limit: 10
     groups:
       # Angular-Framework + eng gekoppelte Toolchain. Alle @angular/*-Pakete
-      # muessen auf derselben Major-Version stehen (peer-dependencies), und
+      # muessen auf derselben Version stehen (exakte peer-dependencies), und
       # angular-eslint / jest-preset-angular / typescript folgen der Angular-
       # Major. Deshalb ALLE update-types in eine Gruppe: ein PR statt zerstueckelt.
       # Major bitte NICHT mergen, sondern lokal via `ng update` (siehe Doku).
-      # Reihenfolge zaehlt: diese Gruppe steht vor der Sammelgruppe, damit die
-      # Angular-Pakete hier landen und nicht in "frontend-minor-und-patch".
       angular:
         patterns:
           - "@angular/*"
@@ -38,8 +66,32 @@ updates:
           - "jest-preset-angular"
           - "typescript"
         update-types: [ "major", "minor", "patch" ]
+      # ESLint + Prettier: neue Regeln / neue Formatierung kommen hier auch in
+      # Minor-Versionen. Rot heisst meist: Code anpassen oder Regel bewusst
+      # konfigurieren - nicht die Gruppe liegen lassen.
+      frontend-lint-und-format:
+        patterns:
+          - "eslint"
+          - "eslint-*"
+          - "@eslint/*"
+          - "typescript-eslint"
+          - "@typescript-eslint/*"
+          - "prettier"
+        update-types: [ "minor", "patch" ]
       frontend-minor-und-patch:
         update-types: [ "minor", "patch" ]
+        exclude-patterns:
+          - "@angular/*"
+          - "@angular-eslint/*"
+          - "angular-eslint"
+          - "jest-preset-angular"
+          - "typescript"
+          - "eslint"
+          - "eslint-*"
+          - "@eslint/*"
+          - "typescript-eslint"
+          - "@typescript-eslint/*"
+          - "prettier"
       # Dieselbe Angular-Gruppe nochmal fuer SECURITY-Updates: Gruppen gelten
       # standardmaessig nur fuer Versions-Updates. Ohne diesen Block oeffnet
       # Dependabot bei einem Advisory pro @angular/*-Paket einen eigenen PR,

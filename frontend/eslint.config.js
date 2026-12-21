@@ -133,6 +133,8 @@ module.exports = tseslint.config(
       '@typescript-eslint/no-unsafe-assignment': 'off',
       '@typescript-eslint/no-unsafe-return': 'off',
       '@typescript-eslint/no-floating-promises': 'off',
+      // Mocks per Objektliteral (`{} as ActivatedRouteSnapshot`) sind in Tests gewollt.
+      '@typescript-eslint/no-unsafe-class-instance-assignment': 'off',
     },
   },
 );

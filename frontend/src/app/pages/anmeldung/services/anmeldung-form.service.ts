@@ -70,28 +70,31 @@ export class AnmeldungFormService {
 
   // ── Typisierte Zugriffe ────────────────────────────────────────────────────
 
-  get disziplinenArray(): FormArray {
-    return this.form.get('disziplinen') as FormArray;
+  // Die Arrays enthalten ausschließlich FormGroups (siehe Fabriken unten). Als
+  // FormArray<FormGroup> typisiert liefert at() direkt eine FormGroup – ohne Cast.
+
+  get disziplinenArray(): FormArray<FormGroup> {
+    return this.form.get('disziplinen') as FormArray<FormGroup>;
   }
 
   disziplinGroup(i: number): FormGroup {
-    return this.disziplinenArray.at(i) as FormGroup;
+    return this.disziplinenArray.at(i);
   }
 
-  meldungenArray(i: number): FormArray {
-    return this.disziplinGroup(i).get('meldungen') as FormArray;
+  meldungenArray(i: number): FormArray<FormGroup> {
+    return this.disziplinGroup(i).get('meldungen') as FormArray<FormGroup>;
   }
 
   meldungGroup(i: number, k: number): FormGroup {
-    return this.meldungenArray(i).at(k) as FormGroup;
+    return this.meldungenArray(i).at(k);
   }
 
-  spielerArray(i: number, k: number): FormArray {
-    return this.meldungGroup(i, k).get('spieler') as FormArray;
+  spielerArray(i: number, k: number): FormArray<FormGroup> {
+    return this.meldungGroup(i, k).get('spieler') as FormArray<FormGroup>;
   }
 
   spielerGroup(i: number, k: number, j: number): FormGroup {
-    return this.spielerArray(i, k).at(j) as FormGroup;
+    return this.spielerArray(i, k).at(j);
   }
 
   // ── Fabriken ───────────────────────────────────────────────────────────────

@@ -40,7 +40,13 @@ nötigen Daten liefert bereits `GET /api/admin/teilnehmer`.
   `counter(pages)` brauchen Chromium ≥ 131. Firefox/Safari drucken die Listen, die Fußzeile der
   Meldeliste kann dort fehlen.
 - Im Druckdialog Papier A4 und Skalierung „Standard" (100 %) lassen: Die Turniertag-Blätter sind
-  exakt auf A4 ohne Seitenrand (`@page { margin: 0 }`) ausgelegt, „An Seite anpassen" verkleinert sie.
+  auf A4 mit festem Seitenrand (`@page { margin: 5mm 0 0 }`) ausgelegt, „An Seite anpassen"
+  verkleinert sie.
+- **iOS** (Safari und Chrome, beide WebKit) ignoriert `@page { margin }`, druckt mit eigenen Rändern
+  (oben/unten 12,7 mm, links/rechts 6,35 mm) und skaliert auf die Breite. Ein volles 297-mm-Blatt
+  passte dort nicht mehr, der Fuß landete auf einer eigenen Seite – jede zweite Seite war leer
+  (Testdruck Dez. 2026). Deshalb ist ein Turniertag-Blatt nur 286 mm hoch: Höhe/Breite muss
+  ≤ 271,6/197,3 ≈ 1,377 bleiben (bei 210 mm Breite also ≤ 289 mm).
 - Ändern sich Zeilenhöhen im Turniertag-SCSS, muss `HOEHE` in `turniertag-blaetter.ts` mitziehen.
 - Wünscht Radikal ein anderes CSV-Schema, wird nur `RADIKAL_CSV_SPALTEN` angepasst.
 

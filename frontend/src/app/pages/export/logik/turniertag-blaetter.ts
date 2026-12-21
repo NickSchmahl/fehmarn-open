@@ -10,8 +10,8 @@ import { ExportDisziplin, ExportMeldung } from './export-daten';
 export const LEERZEILEN = 10;
 
 /** Spieler je Blatt bei Einzel (zweispaltig): Blatt 1 hat den vollen Kopf, Folgeblätter nicht. */
-export const EINZEL_ERSTES_BLATT = 92;
-export const EINZEL_FOLGEBLATT = 102;
+export const EINZEL_ERSTES_BLATT = 90;
+export const EINZEL_FOLGEBLATT = 98;
 
 /**
  * Zeilenhöhen in 1/100 mm – müssen zu den festen Höhen in turniertag-druck.component.scss passen.
@@ -28,7 +28,7 @@ export const HOEHE = {
 /** Spieler je Zeile in der Team-Tabelle; mehr Spieler brechen in eine zweite Zeile um. */
 export const TEAM_SPIELER_JE_ZEILE = 3;
 
-/** Platz für Tabellenzeilen je Spalte: so viel, wie 46 bzw. 51 Einzel-Zeilen brauchen. */
+/** Platz für Tabellenzeilen je Spalte: so viel, wie 45 bzw. 49 Einzel-Zeilen brauchen. */
 const BUDGET_ERSTES_BLATT = (EINZEL_ERSTES_BLATT / 2) * HOEHE.einzel;
 const BUDGET_FOLGEBLATT = (EINZEL_FOLGEBLATT / 2) * HOEHE.einzel;
 

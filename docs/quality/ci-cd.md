@@ -136,6 +136,8 @@ CI grün lässt, darf gemergt werden; alles andere braucht Handarbeit.
 | Update-Art | PR-Beispiel | Vorgehen |
 |-----------|-------------|----------|
 | **minor/patch (gruppiert)** | `backend-minor-und-patch`, `frontend-minor-und-patch` | Nach **grüner CI** direkt mergen. Kurz auf verhaltensnahe Bibliotheken schauen (z. B. jjwt = JWT/Login, sqlite-jdbc). |
+| **Analyse-/Format-Werkzeuge** | `backend-analyse` (PMD, SpotBugs, Spotless), `frontend-lint-und-format` (ESLint, typescript-eslint, Prettier) | Grün → mergen. Rot heißt hier fast immer: **neue Regel bzw. neue Formatierung** in einer Minor-Version. Code anpassen oder die Regel bewusst konfigurieren (mit Begründung), siehe unten. |
+| **Angular minor/patch** | `angular` | Grün → mergen. Rot → siehe „Rote Gruppen-PR" unten. |
 | **Einzelner Major, unkritisch** | jsdom, ein Maven-Build-Plugin | Changelog überfliegen, **einzeln** mergen, CI beobachten. Spotless-Major kann Formatregeln ändern → ggf. `./mvnw spotless:apply` nötig. |
 | **Framework-Major** | Angular, Spring Boot | **Nicht per Merge.** Dependabot ändert nur die Versionsnummer, nicht den Code. Lokal mit dem Upgrade-Werkzeug des Frameworks machen (siehe unten), dann als **eigener PR**. Die Dependabot-PR danach **schließen**, nicht mergen. |
 
@@ -182,6 +184,39 @@ gemergt wurde, die ursprüngliche Dependabot-`angular`-PR schließen.
   reparieren, sondern lokal alle `@angular/*` gemeinsam auf die gepatchte
   Minor heben (`npx ng update @angular/core@22.1 @angular/cli@22.1`) und als
   eigenen PR mergen – Dependabot schließt die Einzel-PRs dann selbst.
+
+### Rote Gruppen-PR: reparieren statt liegen lassen
+
+Dependabot repariert eine rote Gruppen-PR **nicht** selbst. Es ersetzt sie jede Woche
+durch eine neue mit demselben Fehler, und alle Updates der Gruppe bleiben so lange
+liegen (#338 → #341 → #343 → #345: vier Wochen, 19 Updates blockiert). Deshalb rote
+Gruppen-PRs zeitnah direkt auf dem Dependabot-Branch reparieren. Die beiden
+bisher aufgetretenen Ursachen:
+
+- **Lockfile nicht synchron** (`npm ci` → „Missing: <paket>@<version> from lock file"):
+  Dependabot hat verschachtelte Abhängigkeiten nicht nachgezogen (bei uns `chokidar`
+  unter `@angular-devkit/*`/`@angular/cli` nach einem Angular-Minor). Reparatur:
+  ```bash
+  B=origin/dependabot/npm_and_yarn/frontend/<gruppe>
+  git checkout -b fix "$B"
+  git merge origin/main            # Konflikt in package.json von Hand lösen
+  git show "$B":frontend/package-lock.json > frontend/package-lock.json
+  cd frontend && npm install       # ergänzt fehlende Einträge + package.json-Updates von main
+  npm update <paket> …             # nur Lockfile-Updates von main (transitive Pakete) nachziehen
+  npm ci --dry-run                 # muss jetzt durchlaufen
+  ```
+  Das Lockfile **des Dependabot-Branches** als Basis nehmen, nicht das von `main`:
+  Auf dem `main`-Lockfile scheitert `npm install` an den exakten Peer-Dependencies
+  der `@angular/*`-Pakete (ERESOLVE). Danach `/quality-gate`, als neuer Commit auf
+  den Dependabot-Branch pushen, CI abwarten, mergen.
+- **Neue Lint-Regel / neue Formatierung** (z. B. typescript-eslint 8.75 mit
+  `no-unsafe-class-instance-assignment`, Prettier 3.10): im Produktivcode beheben.
+  Für Tests ist eine Abschaltung im `*.spec.ts`-Block von `eslint.config.js`
+  vertretbar, wenn das Muster dort gewollt ist (z. B. Mocks per Objektliteral).
+
+Nach dem Merge der reparierten PR die übrigen Dependabot-PRs prüfen: Alle
+Lockfile-PRs konkurrieren um `package-lock.json` und sind danach meist veraltet.
+Dependabot baut sie selbst neu auf.
 
 ### Spring-Boot-Major lokal durchführen
 

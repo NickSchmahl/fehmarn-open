@@ -213,7 +213,7 @@ describe('TurniertagDruckComponent', () => {
   });
 
   it('zeigt auf Folgeblättern nur die schmale Fortsetzungszeile', () => {
-    const viele = bereiteExportAuf(uebersicht(vieleEinzel('HERRENEINZEL', 280)));
+    const viele = bereiteExportAuf(uebersicht(vieleEinzel('HERRENEINZEL', 270)));
     rendern(['HERRENEINZEL'], {}, viele);
 
     const blaetter = element.querySelectorAll('.blatt');
@@ -226,7 +226,7 @@ describe('TurniertagDruckComponent', () => {
   });
 
   it('zeigt Unterschriftsfelder nur auf dem letzten Blatt einer Disziplin, Nummernbereich im Fuß', () => {
-    const viele = bereiteExportAuf(uebersicht(vieleEinzel('HERRENEINZEL', 280)));
+    const viele = bereiteExportAuf(uebersicht(vieleEinzel('HERRENEINZEL', 270)));
     rendern(['HERRENEINZEL'], {}, viele);
 
     const blaetter = Array.from(element.querySelectorAll('.blatt'));
@@ -235,7 +235,7 @@ describe('TurniertagDruckComponent', () => {
       false,
       true,
     ]);
-    expect(text('.fuss', blaetter[0] ?? element)[0]).toContain('Nr. 1–92');
-    expect(text('.fuss', blaetter[2] ?? element)[0]).toContain('Nr. 195–290');
+    expect(text('.fuss', blaetter[0] ?? element)[0]).toContain('Nr. 1–90');
+    expect(text('.fuss', blaetter[2] ?? element)[0]).toContain('Nr. 189–280');
   });
 });

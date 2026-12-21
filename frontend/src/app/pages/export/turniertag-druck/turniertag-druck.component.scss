@@ -2,18 +2,24 @@
    logik/turniertag-blaetter.ts. Zeilenhöhen dort (HOEHE) und hier müssen zusammenpassen. */
 @use '../../../shared/druck/druck';
 
-@include druck.a4-seite(0);
+/* Oben 5 mm Seitenrand, damit der Kopf am Desktop so weit vom Papierrand sitzt wie vorher. */
+@include druck.a4-seite(5mm 0 0);
 
 :host {
   @include druck.basis;
 }
 
+/* Das Blatt ist bewusst niedriger als A4 (286 statt 297 mm): iOS (Safari und Chrome) ignoriert
+   `@page { margin }`, druckt mit eigenen Rändern (oben/unten 12,7 mm, links/rechts 6,35 mm) und
+   skaliert auf die Breite (210 → 197,3 mm). Ein 297 mm hohes Blatt wird dabei 279 mm hoch, Platz
+   sind aber nur 271,6 mm – der Rest (Fuß) landete auf einer eigenen, fast leeren Seite, also jede
+   zweite Seite weiß. Passt nur, solange Höhe/Breite ≤ 271,6/197,3 ≈ 1,377 bleibt (≤ 289 mm). */
 .blatt {
   display: flex;
   flex-direction: column;
   width: 210mm;
-  height: 297mm;
-  padding: 11mm 12mm 9mm;
+  height: 286mm;
+  padding: 7mm 12mm 5mm;
   overflow: hidden;
   break-after: page;
 

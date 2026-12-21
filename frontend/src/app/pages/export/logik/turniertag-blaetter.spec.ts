@@ -63,11 +63,11 @@ describe('mitLeerzeilen', () => {
 });
 
 describe('teileInBlaetter – Einzel (zweispaltig)', () => {
-  it('passt 280 Spieler + 10 Leerzeilen auf 3 Blätter: 92, 102, Rest', () => {
-    const blaetter = einzelBlaetter(280);
+  it('passt 270 Spieler + 10 Leerzeilen auf 3 Blätter: 90, 98, Rest', () => {
+    const blaetter = einzelBlaetter(270);
 
     expect(blaetter).toHaveLength(3);
-    expect(blaetter.map(anzahlZeilen)).toEqual([EINZEL_ERSTES_BLATT, EINZEL_FOLGEBLATT, 96]);
+    expect(blaetter.map(anzahlZeilen)).toEqual([EINZEL_ERSTES_BLATT, EINZEL_FOLGEBLATT, 92]);
   });
 
   it('braucht für 300 Spieler 4 Blätter', () => {
@@ -75,16 +75,16 @@ describe('teileInBlaetter – Einzel (zweispaltig)', () => {
   });
 
   it('füllt volle Blätter je zur Hälfte links und rechts (Telefonbuch-Reihenfolge)', () => {
-    const [erstes, zweites] = einzelBlaetter(280);
+    const [erstes, zweites] = einzelBlaetter(270);
 
-    expect(erstes.spalten.map((spalte) => spalte.length)).toEqual([46, 46]);
-    expect(erstes.spalten[0]?.at(-1)?.nr).toBe(46);
-    expect(erstes.spalten[1]?.at(0)?.nr).toBe(47);
-    expect(zweites.spalten.map((spalte) => spalte.length)).toEqual([51, 51]);
+    expect(erstes.spalten.map((spalte) => spalte.length)).toEqual([45, 45]);
+    expect(erstes.spalten[0]?.at(-1)?.nr).toBe(45);
+    expect(erstes.spalten[1]?.at(0)?.nr).toBe(46);
+    expect(zweites.spalten.map((spalte) => spalte.length)).toEqual([49, 49]);
   });
 
   it('teilt das letzte Blatt auf zwei etwa gleich hohe Spalten, Leerzeilen am Ende rechts', () => {
-    const letztes = einzelBlaetter(280).at(-1);
+    const letztes = einzelBlaetter(270).at(-1);
     const [links = [], rechts = []] = letztes?.spalten ?? [];
 
     expect(Math.abs(spaltenHoehe(links, false) - spaltenHoehe(rechts, false))).toBeLessThanOrEqual(
@@ -95,21 +95,21 @@ describe('teileInBlaetter – Einzel (zweispaltig)', () => {
   });
 
   it('nummeriert durchgehend und nennt den Nummernbereich je Blatt', () => {
-    const blaetter = einzelBlaetter(280);
+    const blaetter = einzelBlaetter(270);
 
     expect(blaetter.map((blatt) => [blatt.nummer, blatt.von, blatt.bis])).toEqual([
-      [1, 1, 92],
-      [2, 93, 194],
-      [3, 195, 290],
+      [1, 1, 90],
+      [2, 91, 188],
+      [3, 189, 280],
     ]);
     const nummern = blaetter.flatMap((blatt) => blatt.spalten.flat().map((zeile) => zeile.nr));
-    expect(nummern).toEqual(Array.from({ length: 290 }, (_, i) => i + 1));
+    expect(nummern).toEqual(Array.from({ length: 280 }, (_, i) => i + 1));
   });
 
   it('lässt keine Spalte über ihr Höhenbudget laufen – auch wenn Leerzeilen ein Blatt füllen', () => {
-    // 286 + 10 Leerzeilen = 296 = 92 + 102 + 102: hier würde eine starre Aufteilung überlaufen,
+    // 276 + 10 Leerzeilen = 286 = 90 + 98 + 98: hier würde eine starre Aufteilung überlaufen,
     // weil Leerzeilen höher sind als normale Zeilen.
-    for (const spieler of [0, 9, 91, 92, 93, 194, 280, 286, 290, 300]) {
+    for (const spieler of [0, 9, 89, 90, 91, 188, 270, 276, 280, 300]) {
       einzelBlaetter(spieler).forEach((blatt) => {
         const budget = (blatt.nummer === 1 ? EINZEL_ERSTES_BLATT : EINZEL_FOLGEBLATT) / 2;
         blatt.spalten.forEach((spalte) => {
@@ -156,7 +156,7 @@ describe('teileSparsamInBlaetter – kein Blatt nur wegen hoher Leerzeilen', () 
     return teileSparsamInBlaetter(mitLeerzeilen(meldungen), false);
   }
 
-  /** Mindestzahl Blätter rein nach Zeilen: 92 auf Blatt 1, 102 auf jedem weiteren. */
+  /** Mindestzahl Blätter rein nach Zeilen: 90 auf Blatt 1, 98 auf jedem weiteren. */
   function mindestBlaetter(zeilen: number): number {
     return zeilen <= EINZEL_ERSTES_BLATT
       ? 1
@@ -172,14 +172,14 @@ describe('teileSparsamInBlaetter – kein Blatt nur wegen hoher Leerzeilen', () 
     }
   });
 
-  it('druckt Leerzeilen kompakt, wenn hohe ein Extra-Blatt bräuchten (285 Spieler)', () => {
-    const ergebnis = blaetterFuer(285);
+  it('druckt Leerzeilen kompakt, wenn hohe ein Extra-Blatt bräuchten (275 Spieler)', () => {
+    const ergebnis = blaetterFuer(275);
     expect(ergebnis.kompakt).toBe(true);
     expect(ergebnis.blaetter).toHaveLength(3);
   });
 
-  it('behält hohe Leerzeilen, wenn sie kein Extra-Blatt kosten (280 Spieler)', () => {
-    const ergebnis = blaetterFuer(280);
+  it('behält hohe Leerzeilen, wenn sie kein Extra-Blatt kosten (270 Spieler)', () => {
+    const ergebnis = blaetterFuer(270);
     expect(ergebnis.kompakt).toBe(false);
     expect(ergebnis.blaetter).toHaveLength(3);
   });
